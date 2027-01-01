@@ -22,7 +22,8 @@ import loginPhotoRoutes from './loginPhoto.routes';
 // Multer memory storage for Excel file uploads
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5, parts: 6 },
+  // Vercel rejects request bodies above 4.5 MB before they reach this check.
+  limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 5, parts: 6 },
   fileFilter: (_req, file, callback) => {
     const acceptedMimeTypes = new Set([
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

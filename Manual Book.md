@@ -770,7 +770,7 @@ Akun-akun ini dibuat oleh seeder (`seed-user.ts`) untuk keperluan **development 
 ### 10.1 Penugasan Inspeksi
 
 - **Manual:** Admin/KUPT memilih petugas dan stasiun via dropdown, menentukan tanggal & jam
-- **Import Excel:** Unduh template → isi data → upload file `.xlsx` (maks 5 MB)
+- **Import Excel:** Unduh template → isi data → upload file `.xlsx` (maks 4 MB)
 - **Kolom Excel wajib (berurutan):**
 
 | Urutan | Kolom | Isi |
@@ -845,7 +845,7 @@ Dua mekanisme notifikasi:
 ### 10.8 Foto Halaman Login
 
 - Super Admin mengelola foto slideshow di halaman login via **Setting → Foto Halaman Login**
-- Mendukung PNG/JPG, maks 5 MB / 40 megapiksel
+- Mendukung PNG/JPG, maks 4 MB / 40 megapiksel
 - Foto disimpan di database MySQL (LONGBLOB), bukan file system
 - Slideshow berganti setiap 6 detik dengan kontrol manual dan tombol pemilih foto
 - Preferensi `reduced motion` menonaktifkan pergantian otomatis
@@ -1012,7 +1012,7 @@ Aplikasi di-deploy sebagai **2 layanan terpisah**:
 - [ ] Akun admin production sudah dibuat (JANGAN pakai akun demo)
 - [ ] Password akun demo sudah diganti atau akun dihapus
 - [ ] Verifikasi repository, branch, dan commit yang sama di kedua layanan
-- [ ] Batas JSON/form: 10 MB (untuk foto); upload Excel: 5 MB
+- [ ] Batas JSON/form: 10 MB (untuk foto); upload Excel: 4 MB
 
 > **PENTING:**
 > - `NEXT_PUBLIC_*` dibaca saat build — perubahan memerlukan rebuild

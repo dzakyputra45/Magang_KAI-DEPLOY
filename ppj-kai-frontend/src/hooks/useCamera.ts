@@ -2,6 +2,7 @@
 import { useCallback,useEffect,useRef,useState } from 'react';
 import { CameraSession } from '../lib/cameraSession';
 import { showToast } from '../lib/toast';
+import { photoDataUrl } from '../lib/photo';
 
 export function useCamera(facingMode: 'user' | 'environment', onCapture: (image: string) => void) {
   const [active, setActive] = useState(false);
@@ -25,10 +26,7 @@ export function useCamera(facingMode: 'user' | 'environment', onCapture: (image:
   const capture = () => {
     const video = videoRef.current;
     if (!video?.videoWidth || !video.videoHeight) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
-    onCapture(canvas.toDataURL('image/jpeg', 0.7));
+    onCapture(photoDataUrl(video, video.videoWidth, video.videoHeight));
     stop();
   };
   return { active, videoRef, open, stop, capture };

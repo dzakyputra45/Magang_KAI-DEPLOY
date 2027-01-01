@@ -1,3 +1,4 @@
+import type { Request, Response, NextFunction } from 'express';
 import prisma from '../config/database';
 import { startWindow } from '../utils/schedule';
 
@@ -35,4 +36,17 @@ export async function checkMissedTasks(now = new Date()): Promise<number> {
 export function startMissedTaskScheduler() {
   void checkMissedTasks();
   return setInterval(() => { void checkMissedTasks(); }, INTERVAL_MS);
+}
+
+const SWEEP_MS = 60 * 1000;
+let lastSweep = 0;
+
+/** Serverless hosts have no timers between requests: sweep on API traffic instead, at most once a minute. */
+export async function sweepMissedTasks(_req: Request, _res: Response, next: NextFunction) {
+  const now = Date.now();
+  if (now - lastSweep >= SWEEP_MS) {
+    lastSweep = now;
+    await checkMissedTasks(); // logs its own errors, never rejects
+  }
+  next();
 }

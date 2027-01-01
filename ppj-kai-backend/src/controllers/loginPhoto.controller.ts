@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from 'express';
-import { loadImage } from 'canvas';
 import prisma from '../config/database';
 
 const metadata = { id: true, title: true, isActive: true, sortOrder: true, updatedAt: true } as const;
@@ -33,6 +32,8 @@ async function imagePayload(file?: Express.Multer.File) {
     throw new Error('Foto harus berupa file PNG atau JPG yang valid');
   }
   try {
+    // Loaded on use: a host where the native module fails must not lose the whole API.
+    const { loadImage } = require('canvas') as typeof import('canvas');
     const decoded = await loadImage(bytes);
     if (!decoded.width || !decoded.height || decoded.width * decoded.height > 40_000_000) throw new Error();
   } catch {

@@ -149,9 +149,9 @@ test('uploads reject missing image, unsupported type, disguised file and corrupt
 });
 
 test('multipart rejects oversized files, extra fields and unexpected file input', async () => {
-  const oversized = await request('/admin/login-photos', 'POST', form({}, Buffer.alloc(5 * 1024 * 1024 + 1)));
+  const oversized = await request('/admin/login-photos', 'POST', form({}, Buffer.alloc(4 * 1024 * 1024 + 1)));
   assert.equal(oversized.status, 400);
-  assert.match((await oversized.json()).message, /maksimal 5 MB/);
+  assert.match((await oversized.json()).message, /maksimal 4 MB/);
   assert.equal((await request('/admin/login-photos', 'POST', form({}, png, 'image/png', 'unexpected'))).status, 400);
   assert.equal((await request('/admin/login-photos', 'POST', form({ extra: 'not allowed' }))).status, 400);
 });

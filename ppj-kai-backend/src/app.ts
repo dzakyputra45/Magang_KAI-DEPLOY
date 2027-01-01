@@ -12,6 +12,7 @@ import adminRoutes from './routes/admin.routes';
 import guestRoutes from './routes/guest.routes';
 import railwayRoutes from './routes/railway.routes';
 import { publicLoginPhotoRoutes } from './routes/loginPhoto.routes';
+import { sweepMissedTasks } from './lib/scheduler';
 import { getActiveKategoriTemuan } from './controllers/admin.controller';
 
 
@@ -46,6 +47,7 @@ app.get('/', (_req: Request, res: Response) => {
 });
 
 // API Routes
+if (process.env.VERCEL) app.use(['/api/tugas', '/api/tracking', '/api/admin', '/api/guest'], sweepMissedTasks);
 app.use('/api/auth', authRoutes);
 app.use('/api/tugas', tugasRoutes);
 app.use('/api/tracking', trackingRoutes);

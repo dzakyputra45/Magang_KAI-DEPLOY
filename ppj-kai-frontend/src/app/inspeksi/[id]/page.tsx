@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useParams,useRouter } from 'next/navigation';
 import React,{ useCallback,useEffect,useMemo,useRef,useState } from 'react';
 import { compactRoute } from '../../../../../shared/route';
+import { shrinkPhotoFile } from '@/lib/photo';
 import { useCamera } from '../../../hooks/useCamera';
 import { isNativeApp, useGPS } from '../../../hooks/useGPS';
 import api from '../../../lib/api';
@@ -403,12 +404,10 @@ export default function TrackingPage() {
   const handleGalleryUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setSelfieDataUrl(reader.result as string);
+    shrinkPhotoFile(file).then(photo => {
+      setSelfieDataUrl(photo);
       stopCamera();
-    };
-    reader.readAsDataURL(file);
+    }).catch(() => showToast('Foto tidak dapat dibaca. Pilih file JPG atau PNG.', 'error'));
     e.target.value = '';
   };
 
@@ -421,12 +420,10 @@ export default function TrackingPage() {
   const handleEndGalleryUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setEndSelfieDataUrl(reader.result as string);
+    shrinkPhotoFile(file).then(photo => {
+      setEndSelfieDataUrl(photo);
       stopEndCamera();
-    };
-    reader.readAsDataURL(file);
+    }).catch(() => showToast('Foto tidak dapat dibaca. Pilih file JPG atau PNG.', 'error'));
     e.target.value = '';
   };
 

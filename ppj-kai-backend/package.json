@@ -8,6 +8,7 @@
     "postinstall": "prisma generate",
     "test": "node --import tsx --test src/**/*.test.ts",
     "typecheck": "tsc --noEmit",
+    "build:vercel": "prisma generate && prisma migrate deploy && tsx seed-kategori.ts && tsx seed-testing.ts",
     "test:db": "node --import tsx --test test/*.test.ts",
     "seed:kategori": "tsx seed-kategori.ts"
   },

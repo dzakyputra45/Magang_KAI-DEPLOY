@@ -1,0 +1,39 @@
+# The online test database is TiDB Cloud, which only speaks the MySQL protocol:
+# run every migration, the seed and the integration tests against it too.
+name: Verify on TiDB
+on:
+  push:
+    branches: [testing-vercel]
+    paths:
+      - ppj-kai-backend/**
+      - shared/**
+      - .github/workflows/tidb.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tidb:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: mysql://root@127.0.0.1:4000/ppj_audit_ci
+      AUDIT_DATABASE_URL: mysql://root@127.0.0.1:4000/ppj_audit_ci
+      JWT_SECRET: ci-test-secret-with-at-least-32-characters
+      SEED_PASSWORD: ci-seed-password
+    defaults:
+      run:
+        working-directory: ppj-kai-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Start TiDB
+        run: |
+          docker run -d --name tidb -p 4000:4000 pingcap/tidb:v8.5.1
+          for i in $(seq 30); do mysql -h127.0.0.1 -P4000 -uroot -e 'CREATE DATABASE IF NOT EXISTS ppj_audit_ci' && exit 0; sleep 2; done
+          docker logs tidb; exit 1
+      - run: npm ci
+      - name: Same step as the Vercel build, twice (every deploy repeats it)
+        run: npm run build:vercel && npm run build:vercel
+      - name: Integration tests
+        run: npm run test:db

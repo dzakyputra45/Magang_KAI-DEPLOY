@@ -25,7 +25,12 @@ const WILAYAH_DATA = [
 
 async function main() {
   // Demo accounts with known passwords; never on a production database.
-  if (process.env.NODE_ENV === 'production') {
+  // SEED_PASSWORD replaces all of them, which makes the accounts safe on an online test server.
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (seedPassword !== undefined && seedPassword.length < 10) {
+    throw new Error('SEED_PASSWORD must contain at least 10 characters.');
+  }
+  if (process.env.NODE_ENV === 'production' && !seedPassword) {
     throw new Error('seed-user.ts creates demo accounts with known passwords and must not run with NODE_ENV=production.');
   }
   console.log('=== Starting seed ===\n');
@@ -63,10 +68,10 @@ async function main() {
   // ───────────────────────────────────────────────────────────────────────
   // Step 3: Hash passwords
   // ───────────────────────────────────────────────────────────────────────
-  const hashedAdminPass = await bcrypt.hash('admin123', 10);
-  const hashedPpjPass = await bcrypt.hash('password123', 10);
-  const hashedQcPass = await bcrypt.hash('qc123', 10);
-  const hashedKuptPass = await bcrypt.hash('kupt123', 10);
+  const hashedAdminPass = await bcrypt.hash(seedPassword ?? 'admin123', 10);
+  const hashedPpjPass = await bcrypt.hash(seedPassword ?? 'password123', 10);
+  const hashedQcPass = await bcrypt.hash(seedPassword ?? 'qc123', 10);
+  const hashedKuptPass = await bcrypt.hash(seedPassword ?? 'kupt123', 10);
 
   // ───────────────────────────────────────────────────────────────────────
   // Step 4: Upsert Admin

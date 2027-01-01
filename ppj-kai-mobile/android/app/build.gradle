@@ -17,6 +17,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // CI passes -PappIdSuffix=.testing so the test app installs beside the real one.
+            if (project.hasProperty('appIdSuffix')) applicationIdSuffix project.property('appIdSuffix')
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

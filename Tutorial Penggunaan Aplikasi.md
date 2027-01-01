@@ -249,7 +249,7 @@ Jam Mulai menentukan batas waktu untuk **memulai** tracking: satu jam sebelum sa
 
 Ketentuan import:
 
-- File maksimal **5 MB**. Gunakan template `.xlsx`, bukan CSV atau `.xls`.
+- File maksimal **4 MB**. Gunakan template `.xlsx`, bukan CSV atau `.xls`.
 - Sistem membaca sheet pertama; jangan memindahkan sheet referensi menjadi sheet pertama.
 - Batas pembacaan adalah 5.000 baris termasuk header dan 50 kolom. Template hanya membutuhkan tujuh kolom di atas.
 - NIPP harus milik PPJ aktif yang dikelola Anda atau belum memiliki pengelola.
@@ -357,7 +357,7 @@ Perubahan kategori berlaku pada daftar kategori bersama yang digunakan PPJ, buka
 
 1. Buka **Setting → Foto Halaman Login → Tambah Foto**.
 2. Isi **Judul foto** dan pilih file **PNG/JPG**.
-3. Gunakan ukuran maksimal **5 MB** dan **40 megapiksel**.
+3. Gunakan ukuran maksimal **4 MB** dan **40 megapiksel**.
 4. Isi **Urutan tampil**. Angka lebih kecil tampil lebih dahulu.
 5. Centang **Tampilkan di halaman login** bila foto hendak ditampilkan.
 6. Periksa pratinjau, lalu tekan **Simpan Foto**.
@@ -621,7 +621,7 @@ Simpan dan bagikan laporan sesuai aturan internal karena berisi identitas petuga
 | PDF PPJ terkunci | Hasil belum approved. Periksa status dan hubungi pengelola; khusus kelolaan KUPT, baca batasan approval. |
 | Tombol approval tidak terlihat | Pastikan akun Admin, tracking sudah selesai, belum approved, dan petugas berada dalam kelolaan Admin tersebut. |
 | Angka Laporan Darurat tidak sesuai jumlah insiden | Baca daftar/detail insiden. Ringkasan darurat belum menghitung semua kategori dinamis secara seragam. |
-| Import Excel gagal | Gunakan template terbaru, format .xlsx, ukuran maksimal 5 MB, kolom tetap, NIPP aktif, tanggal valid, dan titik yang dikenali. |
+| Import Excel gagal | Gunakan template terbaru, format .xlsx, ukuran maksimal 4 MB, kolom tetap, NIPP aktif, tanggal valid, dan titik yang dikenali. |
 | Import hanya berhasil sebagian | Baca pesan per baris; unggah ulang hanya baris gagal setelah diperbaiki. |
 | Peta atau garis jalur tidak muncul | Periksa koneksi dan tunggu pemuatan. Bila berlanjut, kirim informasi waktu, halaman, serta jalur kepada pengelola. |
 | Foto login tidak terlihat pada ponsel | Panel foto memang hanya ditampilkan pada layar desktop yang cukup lebar. |

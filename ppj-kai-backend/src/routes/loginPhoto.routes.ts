@@ -6,14 +6,14 @@ import { createLoginPhoto, deleteLoginPhoto, getLoginPhotoImage, getLoginPhotos,
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 3, parts: 4, fieldSize: 1024 },
+  limits: { fileSize: 4 * 1024 * 1024, files: 1, fields: 3, parts: 4, fieldSize: 1024 },
 }).single('photo');
 
 function uploadPhoto(req: Request, res: Response, next: NextFunction) {
   upload(req, res, error => {
     if (error) return res.status(400).json({
       success: false,
-      message: error.code === 'LIMIT_FILE_SIZE' ? 'Ukuran foto maksimal 5 MB' : 'Unggahan foto tidak valid',
+      message: error.code === 'LIMIT_FILE_SIZE' ? 'Ukuran foto maksimal 4 MB' : 'Unggahan foto tidak valid',
     });
     next();
   });

@@ -119,15 +119,15 @@ export default function LoginPhotoSettings() {
                   setFile(null);
                   setFileError('');
                   if (!selected) return;
-                  if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size > 5 * 1024 * 1024) {
-                    setFileError('Pilih file PNG atau JPG dengan ukuran maksimal 5 MB');
+                  if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size > 4 * 1024 * 1024) {
+                    setFileError('Pilih file PNG atau JPG dengan ukuran maksimal 4 MB');
                     e.target.value = '';
                     return;
                   }
                   setFile(selected);
                   if (!form.title) setForm({ ...form, title: selected.name.replace(/\.[^.]+$/, '').slice(0, 150) });
                 }} className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-100 file:px-3 file:py-2 file:text-primary" />
-                <p id="login-photo-file-help" className="mt-1 text-xs text-slate-500">PNG/JPG, maksimal 5 MB dan 40 megapiksel. Gunakan foto dengan resolusi tinggi.</p>
+                <p id="login-photo-file-help" className="mt-1 text-xs text-slate-500">PNG/JPG, maksimal 4 MB dan 40 megapiksel. Gunakan foto dengan resolusi tinggi.</p>
                 {fileError && <p role="alert" className="mt-2 text-sm text-rose-600">{fileError}</p>}
               </div>
               {(preview || editing) && <img src={preview || loginPhotoUrl(editing!)} alt="Pratinjau foto login" className="w-full max-h-64 object-cover rounded-lg bg-slate-100" />}

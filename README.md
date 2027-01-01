@@ -4,6 +4,8 @@ Aplikasi web monitoring inspeksi jalur rel untuk PPJ PT Kereta Api Indonesia, de
 
 Dokumentasi ini mengikuti [route aktif](ppj-kai-backend/src/routes), [schema database](ppj-kai-backend/prisma/schema.prisma), dan [halaman frontend](ppj-kai-frontend/src/app).
 
+> Server testing di Vercel (branch `testing-vercel`): lihat [docs/TESTING_VERCEL.md](docs/TESTING_VERCEL.md).
+
 ## Pengguna dan fitur
 
 | Pengguna | Halaman | Kemampuan utama |
@@ -28,7 +30,7 @@ Sidebar admin: **Tugas, Live, Map, Akun, Setting**. Tab **Jadwal Kereta**, tabel
 
 ### Foto halaman login
 
-Super Admin (role `admin`) dapat membuka **Setting → Foto Halaman Login** untuk menambah, melihat, mengedit judul/mengganti file, menghapus, menentukan urutan, dan mengaktifkan/nonaktifkan foto. Unggahan mendukung PNG/JPG maksimal 5 MB dan 40 megapiksel, dengan pemeriksaan isi dan decoding gambar di backend. Foto disimpan di MySQL sehingga tetap tersedia setelah restart backend dan tidak bergantung pada folder upload lokal.
+Super Admin (role `admin`) dapat membuka **Setting → Foto Halaman Login** untuk menambah, melihat, mengedit judul/mengganti file, menghapus, menentukan urutan, dan mengaktifkan/nonaktifkan foto. Unggahan mendukung PNG/JPG maksimal 4 MB dan 40 megapiksel, dengan pemeriksaan isi dan decoding gambar di backend. Foto disimpan di MySQL sehingga tetap tersedia setelah restart backend dan tidak bergantung pada folder upload lokal.
 
 Panel kiri login desktop menampilkan foto aktif menurut urutan, berganti setiap 6 detik, dan menyediakan tombol pemilih foto. Preferensi reduced motion menonaktifkan pergantian otomatis. Jika semua foto dihapus/nonaktif, gambar bawaan `/cc206.png` digunakan; login tetap dapat dipakai saat layanan foto gagal. Tata letak login mobile tetap menggunakan form dan logo.
 
@@ -79,7 +81,7 @@ Nama arah tidak ditentukan dari tujuan tugas penerima. Endpoint terbaru tidak me
 
 ### Import Excel
 
-Unduh template melalui dashboard, isi sheet pertama **Template Penugasan**, lalu unggah melalui Import Excel. UI hanya menerima `.xlsx`; backend membatasi file 5 MB dengan field multipart `file`.
+Unduh template melalui dashboard, isi sheet pertama **Template Penugasan**, lalu unggah melalui Import Excel. UI hanya menerima `.xlsx`; backend membatasi file 4 MB dengan field multipart `file`.
 
 | Urutan | Kolom | Isi |
 | --- | --- | --- |
@@ -300,7 +302,7 @@ Deploy sebagai dua layanan. Frontend dapat dibangun di Vercel; backend memerluka
 | Frontend | `ppj-kai-frontend` | `npm ci`, `npm run build` | `npm start` di host Node, atau runtime Next.js host |
 | Backend | `ppj-kai-backend` | `npm ci` (postinstall Prisma generate) | `npm start` |
 
-Backend menjalankan TypeScript melalui tsx dan belum memiliki script build. Siapkan database, secret, origin frontend HTTPS, serta matikan bypass. Batas JSON/form adalah 10 MB untuk foto; upload Excel 5 MB.
+Backend menjalankan TypeScript melalui tsx dan belum memiliki script build. Siapkan database, secret, origin frontend HTTPS, serta matikan bypass. Batas JSON/form adalah 10 MB untuk foto; upload Excel 4 MB.
 
 Verifikasi repository, branch, root directory, dan commit yang digunakan **setiap layanan**. Push/deploy frontend sukses belum membuktikan backend diperbarui. Remote Git lokal tidak membuktikan repository sumber Railway. Health check membuktikan koneksi database, tetapi belum menampilkan versi commit.
 

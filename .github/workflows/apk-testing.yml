@@ -1,0 +1,63 @@
+# Builds "PPJ KAI Testing" for the address in ppj-kai-mobile/testing-url.txt.
+# The result is attached to the workflow run as an artifact. Does nothing while that file is empty.
+name: APK testing
+on:
+  push:
+    branches: [testing-vercel]
+    paths:
+      - ppj-kai-mobile/**
+      - .github/workflows/apk-testing.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ppj-kai-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and check the address
+        id: url
+        run: |
+          url=$(tr -d '[:space:]' < testing-url.txt)
+          url=${url%/}
+          if [ -z "$url" ]; then echo "testing-url.txt masih kosong: APK belum dibuat."; exit 0; fi
+          if ! [[ "$url" =~ ^https://[A-Za-z0-9.-]+$ ]]; then echo "::error::testing-url.txt harus berisi satu alamat https://..."; exit 1; fi
+          echo "value=$url" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.url.outputs.value
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@v4
+        if: steps.url.outputs.value
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Same signing key every time, so a newer test APK installs over the previous one.
+      - uses: actions/cache@v4
+        if: steps.url.outputs.value
+        with:
+          path: ~/.android/debug.keystore
+          key: testing-debug-keystore-v1
+      - name: Build
+        if: steps.url.outputs.value
+        env:
+          APP_URL: ${{ steps.url.outputs.value }}
+        run: |
+          node -e '
+            const fs = require("fs"), file = "capacitor.config.json", config = JSON.parse(fs.readFileSync(file, "utf8"));
+            config.server.url = process.env.APP_URL;
+            fs.writeFileSync(file, JSON.stringify(config, null, 2));'
+          sed -i -E 's#(name="(app_name|title_activity_main)">)PPJ KAI<#\1PPJ KAI Testing<#' android/app/src/main/res/values/strings.xml
+          npm ci
+          npx cap sync android
+          cd android && ./gradlew assembleDebug -PappIdSuffix=.testing
+          mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/ppj-kai-testing.apk
+      - uses: actions/upload-artifact@v4
+        if: steps.url.outputs.value
+        with:
+          name: ppj-kai-testing
+          path: ppj-kai-mobile/android/app/build/outputs/apk/debug/ppj-kai-testing.apk
+          if-no-files-found: error
