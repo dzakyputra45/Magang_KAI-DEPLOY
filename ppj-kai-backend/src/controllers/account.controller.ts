@@ -1,6 +1,7 @@
 import type { Response } from 'express';
 import { Prisma } from '@prisma/client';
 import prisma from '../config/database';
+import { READ_AFTER_LOCK } from '../lib/isolation';
 import type { AuthRequest } from '../types/http';
 import bcrypt from 'bcryptjs';
 import { countRunningTasks, countUnfinishedTasks } from '../lib/taskGuards';
@@ -313,7 +314,7 @@ export const updateUser = async (req: AuthRequest, res: Response) => {
         ...(shouldSyncPetugas ? { petugasIds: selectedPetugasIds } : {}),
       });
       return null;
-    });
+    }, READ_AFTER_LOCK);
     if (conflict) return res.status(409).json({ success: false, message: conflict });
 
     // Fetch updated user with wilayah
@@ -346,6 +347,9 @@ export const deleteUser = async (req: AuthRequest, res: Response) => {
   }
   try {
     const result = await prisma.$transaction(async tx => {
+      // Starting an inspection and creating a task lock the PPJ's row too, so neither can slip between
+      // these checks and the delete. (TiDB has no SERIALIZABLE, so explicit locks do this job.)
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${id} OR manager_id = ${id} FOR UPDATE`;
       const user = await tx.user.findUnique({ where: { id } });
       if (!user) return { status: 404, message: 'User tidak ditemukan' };
       if (user.role === 'admin' || id === req.user!.id) {
@@ -379,7 +383,7 @@ export const deleteUser = async (req: AuthRequest, res: Response) => {
       await audit(tx, req.user!.id, 'user.delete', 'user', id, { nipp: user.nipp, nama: user.nama, role: user.role });
       await tx.user.delete({ where: { id } });
       return { status: 200, message: 'Akun berhasil dihapus permanen' };
-    }, { isolationLevel: 'Serializable' });
+    }, READ_AFTER_LOCK);
     return res.status(result.status).json({ success: result.status === 200, message: result.message });
   } catch (error) {
     console.error('Delete user error:', error);

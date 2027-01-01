@@ -171,6 +171,13 @@ test('real MySQL: roles, assignment, tracking, reports, approval, PDF, import, b
       const free=await upload([[ppj.nipp,'PPJ','Wojo','Jenar','24-10-2099','10:00','12:00']]);
       assert.equal(free.created,1);
     });
+    await t.test('account deletion removes an unused PPJ but refuses one with inspection history',async()=>{
+      const unused=await prisma.user.create({data:{nipp:'U'+suffix,nama:'Unused PPJ',password,role:'ppj',managerId:admin.id}});
+      await json(await request(`/admin/users/${unused.id}`,'DELETE',{confirmPermanent:true}),200);
+      assert.equal(await prisma.user.count({where:{id:unused.id}}),0);
+      await json(await request(`/admin/users/${ppj.id}`,'DELETE',{confirmPermanent:true}),409);
+      assert.equal(await prisma.user.count({where:{id:ppj.id}}),1);
+    });
     await t.test('real scheduler catches up expired dates without changing completed assignments',async()=>{
       const {checkMissedTasks}=require('../src/lib/scheduler') as typeof import('../src/lib/scheduler');
       const expired=await prisma.tugasPpj.create({data:{...assignment,tanggal:new Date('2026-10-18'),jamMulai:'08:00'}});

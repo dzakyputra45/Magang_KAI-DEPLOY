@@ -5,6 +5,7 @@ import { parseRoute } from '../../../shared/route';
 import { haversineMeters as distanceMeters } from '../../../shared/geo';
 import { Request, Response } from 'express';
 import prisma from '../config/database';
+import { READ_AFTER_LOCK } from '../lib/isolation';
 import { checkPhoto, PHOTO_FORMAT_MESSAGE } from '../lib/photo';
 import { parseSignature } from '../lib/signature';
 import { startWindow } from '../utils/schedule';
@@ -152,7 +153,7 @@ export const startTracking = async (req: Request, res: Response) => {
           telemetryTest: useBypass,
         },
       });
-    });
+    }, READ_AFTER_LOCK);
 
     return res.json({ success: true, trackingId: tracking.id, startTime: tracking.startTime });
   } catch (error) {
@@ -183,7 +184,7 @@ export const updateTracking = async (req: Request, res: Response) => {
         const tracking = await lockTracking(tx, id, userId);
         if (loss > tracking.telemetryLoss) await tx.tracking.update({where: {id}, data: {telemetryLoss: loss}});
         return { ...(await ingestBatch(tx, tracking, samples, now)), isTest: tracking.telemetryTest, reportedLoss: Math.max(loss, tracking.telemetryLoss) };
-      });
+      }, READ_AFTER_LOCK);
       return res.json({ success: true, acknowledged: result.acknowledged, summary: speedSummary(result.state, now, result.isTest, result.reportedLoss) });
     }
     // Legacy clients remain accepted but cannot invent sample timestamps or speed.
@@ -201,7 +202,7 @@ export const updateTracking = async (req: Request, res: Response) => {
       const locked = await lockTracking(tx, id, userId);
       // Do not replace timestamped telemetry with an un-timestamped legacy position.
       if (!locked.telemetryState) await tx.tracking.updateMany({where: {id, status: 'started'}, data: {endLat: lat, endLong: lng}});
-    });
+    }, READ_AFTER_LOCK);
 
     return res.json({ success: true });
   } catch (error) {
@@ -315,7 +316,7 @@ export const stopTracking = async (req: Request, res: Response) => {
         data: { status: 'need_approval' },
       });
       if (taskUpdated.count !== 1) throw new Error('TRACKING_STATE_CHANGED');
-    });
+    }, READ_AFTER_LOCK);
 
     return res.json({ success: true });
   } catch (error) {
@@ -484,7 +485,7 @@ export const forceStopTracking = async (req: Request, res: Response) => {
       if (task.count !== 1) throw new Error('TRACKING_STATE_CHANGED');
       await audit(tx, managerId, 'tracking.force_stop', 'tracking', trackingId, { reason });
       return { tugasId: tracking.tugasId, forcedStopAt: now };
-    });
+    }, READ_AFTER_LOCK);
 
     if (!stopped) {
       return res.status(404).json({ success: false, message: 'Inspeksi aktif tidak ditemukan dalam kelolaan Anda' });

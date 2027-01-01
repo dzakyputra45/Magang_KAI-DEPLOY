@@ -2,6 +2,7 @@ import { parseAssignmentDate, scheduleProblem } from '../utils/assignmentValidat
 import { findDuplicateAssignment, findOverlappingAssignment, lockPetugas, scheduleConflictMessage } from '../lib/taskGuards';
 import type { Response } from 'express';
 import prisma from '../config/database';
+import { READ_AFTER_LOCK } from '../lib/isolation';
 import type { AuthRequest } from '../types/http';
 import { getStationsForUser } from '../lib/accessScope';
 import ExcelJS from 'exceljs';
@@ -315,7 +316,7 @@ export const importTugasFromExcel = async (req: AuthRequest, res: Response) => {
               status: 'pending',
             },
           });
-        });
+        }, READ_AFTER_LOCK);
         petugas.managerId = managerId;
         created++;
         const corrections = [

@@ -4,6 +4,7 @@ import { findDuplicateAssignment, findOverlappingAssignment, lockPetugas, schedu
 import { audit } from '../lib/audit';
 import type { Response } from 'express';
 import prisma from '../config/database';
+import { READ_AFTER_LOCK } from '../lib/isolation';
 import type { AuthRequest } from '../types/http';
 import { getStationsForUser, buildStationFilter } from '../lib/accessScope';
 import { resolveTugasStatus } from '../utils/tugasStatus';
@@ -160,7 +161,7 @@ export const createTugas = async (req: AuthRequest, res: Response) => {
         include: { user: { select: { nama: true, nipp: true } } },
       });
       return { tugas };
-    });
+    }, READ_AFTER_LOCK);
     if ('error' in outcome) return res.status(409).json({ success: false, message: outcome.error });
 
     return res.status(201).json({ success: true, data: outcome.tugas });

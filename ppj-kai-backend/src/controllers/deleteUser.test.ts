@@ -10,7 +10,8 @@ const response = () => ({ statusCode: 200, body: null as any, status(code: numbe
 
 function database(user: any = { id: 12, role: 'ppj' }, active = false, history = 0) {
   const calls: { model: string; method: string; args: any }[] = [];
-  const tx: any = {};
+  let locked = false;
+  const tx: any = { $queryRaw: async (sql: TemplateStringsArray) => { assert.match(sql.join('?'), /FOR UPDATE/); locked = true; } };
   for (const model of ['user', 'tugasPpj', 'tracking', 'laporan', 'warningAlert', 'templateItem', 'templatePenugasan', 'userWilayah', 'mapLocation', 'trainSchedule']) {
     tx[model] = {};
     for (const method of ['delete', 'deleteMany', 'updateMany']) {
@@ -18,12 +19,12 @@ function database(user: any = { id: 12, role: 'ppj' }, active = false, history =
     }
   }
   tx.adminAuditLog = { create: async (args: any) => { calls.push({ model: 'adminAuditLog', method: 'create', args }); } };
-  tx.user.findUnique = async () => user;
+  tx.user.findUnique = async () => { assert.ok(locked, 'account row must be locked before it is checked'); return user; };
   tx.user.findMany = async () => [];
   tx.tugasPpj.findFirst = async () => active ? { id: 51 } : null;
   tx.tracking.count = async () => history;
   prisma.$transaction = (async (fn: any, options: any) => {
-    assert.equal(options.isolationLevel, 'Serializable');
+    assert.equal(options.isolationLevel, 'ReadCommitted');
     return fn(tx);
   }) as any;
   return { tx, calls };
