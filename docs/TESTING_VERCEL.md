@@ -1,6 +1,8 @@
 # Server testing di Vercel
 
 Branch `testing-vercel` menjalankan web dan API dalam satu project Vercel, tanpa laptop siapa pun.
+Alamat: https://magang-kai-deploy-eta.vercel.app
+
 Situs `ppjtracking.daop6.id` dan branch `main` tidak terpengaruh.
 
 ## Menyiapkan (sekali saja)
@@ -8,7 +10,8 @@ Situs `ppjtracking.daop6.id` dan branch `main` tidak terpengaruh.
 1. **Database.** Buat cluster gratis di tidbcloud.com (Starter, region Singapore), lalu buat database `ppj_kai`.
    Alamat koneksinya berbentuk:
    `mysql://USER:PASSWORD@HOST:4000/ppj_kai?sslaccept=strict`
-2. **Project Vercel.** Import repo ini. Root Directory tetap folder paling atas, Production Branch: `testing-vercel`.
+2. **Project Vercel.** Import repo ini. Root Directory harus folder paling atas dan Framework Preset **Services**
+   (bukan `ppj-kai-frontend`/Next.js: itu hanya membangun web tanpa API). Production Branch: `testing-vercel`.
 3. **Environment Variables** di Vercel:
 
    | Nama | Isi |
