@@ -159,7 +159,7 @@ export const createUser = async (req: AuthRequest, res: Response) => {
       }
       await audit(tx, req.user!.id, 'user.create', 'user', created.id, { nipp, role, wilayahIds: selectedWilayahIds ?? [], petugasIds: selectedPetugasIds });
       return created;
-    });
+    }, READ_AFTER_LOCK);
 
     // Fetch created user with wilayah
     const createdUser = await prisma.user.findUnique({

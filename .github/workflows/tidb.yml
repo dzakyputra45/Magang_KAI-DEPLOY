@@ -3,7 +3,7 @@
 name: Verify on TiDB
 on:
   push:
-    branches: [testing-vercel]
+    branches: [testing-vercel, 'uji/**']
     paths:
       - ppj-kai-backend/**
       - shared/**
